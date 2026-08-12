@@ -1,0 +1,39 @@
+# ------------------------------------------------------------------ Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+backend/venv/
+venv/
+.venv/
+
+# Local database and generated files
+*.db
+*.sqlite3
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/reports/*
+!backend/reports/.gitkeep
+
+# -------------------------------------------------------------------- Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# ------------------------------------------------------------- environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ------------------------------------------------------------------ editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+
+# -------------------------------------------------------------------- logs
+*.log
+npm-debug.log*

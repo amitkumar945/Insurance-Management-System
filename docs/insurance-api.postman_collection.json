@@ -1,0 +1,651 @@
+{
+  "info": {
+    "name": "Insurance Management Platform API",
+    "description": "Every endpoint of the Flask backend, grouped by module.\n\nSetup:\n1. Import this collection.\n2. Set the `base_url` variable (default http://127.0.0.1:5000).\n3. Run any request under Auth — the login requests save the returned tokens into collection variables automatically, so the rest of the requests are authenticated.\n\nRole variables: `admin_token`, `agent_token`, `customer_token`. Each request sends whichever token its folder needs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "admin_token", "value": "" },
+    { "key": "agent_token", "value": "" },
+    { "key": "customer_token", "value": "" },
+    { "key": "customer_id", "value": "1" },
+    { "key": "policy_id", "value": "1" },
+    { "key": "claim_id", "value": "1" },
+    { "key": "payment_id", "value": "1" },
+    { "key": "document_id", "value": "1" },
+    { "key": "user_id", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('login succeeds', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('admin_token', body.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@insurance.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login as agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('agent_token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"priya.agent@insurance.com\",\n  \"password\": \"Agent@123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login as customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('customer_token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"amit.kumar@example.com\",\n  \"password\": \"Customer@123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Register (public)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Customer\",\n  \"email\": \"new.customer@example.com\",\n  \"password\": \"Secret@123\",\n  \"phone\": \"9876500011\",\n  \"city\": \"Indore\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/auth/me", "host": ["{{base_url}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"Customer@123\",\n  \"new_password\": \"Customer@456\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/change-password", "host": ["{{base_url}}"], "path": ["api", "auth", "change-password"] }
+          }
+        },
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/health", "host": ["{{base_url}}"], "path": ["api", "health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List customers (search + paging)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/customers?search=&status=&page=1&per_page=10&sort=name&order=asc",
+              "host": ["{{base_url}}"],
+              "path": ["api", "customers"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "status", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "per_page", "value": "10" },
+                { "key": "sort", "value": "name" },
+                { "key": "order", "value": "asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nisha Gupta\",\n  \"email\": \"nisha.gupta@example.com\",\n  \"phone\": \"9856231470\",\n  \"city\": \"Bhopal\",\n  \"address\": \"12 Lake Road\",\n  \"dob\": \"1993-04-11\",\n  \"create_login\": false\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/customers", "host": ["{{base_url}}"], "path": ["api", "customers"] }
+          }
+        },
+        {
+          "name": "Get customer",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["api", "customers", "{{customer_id}}"] }
+          }
+        },
+        {
+          "name": "Update customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"city\": \"Ujjain\"\n}" },
+            "url": { "raw": "{{base_url}}/api/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["api", "customers", "{{customer_id}}"] }
+          }
+        },
+        {
+          "name": "Customer history",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/customers/{{customer_id}}/history", "host": ["{{base_url}}"], "path": ["api", "customers", "{{customer_id}}", "history"] }
+          }
+        },
+        {
+          "name": "Deactivate customer (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["api", "customers", "{{customer_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Policies",
+      "item": [
+        {
+          "name": "List policies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/policies?status=active&policy_type=&search=&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "policies"],
+              "query": [
+                { "key": "status", "value": "active" },
+                { "key": "policy_type", "value": "" },
+                { "key": "search", "value": "" },
+                { "key": "page", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 1,\n  \"policy_type\": \"health\",\n  \"premium_amount\": 24000,\n  \"sum_assured\": 800000,\n  \"start_date\": \"2026-09-01\",\n  \"end_date\": \"2027-08-31\",\n  \"generate_schedule\": true,\n  \"installments\": 12\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/policies", "host": ["{{base_url}}"], "path": ["api", "policies"] }
+          }
+        },
+        {
+          "name": "Get policy",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/policies/{{policy_id}}", "host": ["{{base_url}}"], "path": ["api", "policies", "{{policy_id}}"] }
+          }
+        },
+        {
+          "name": "Renew policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"end_date\": \"2028-08-31\",\n  \"premium_amount\": 26000\n}" },
+            "url": { "raw": "{{base_url}}/api/policies/{{policy_id}}/renew", "host": ["{{base_url}}"], "path": ["api", "policies", "{{policy_id}}", "renew"] }
+          }
+        },
+        {
+          "name": "Cancel policy",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/policies/{{policy_id}}/cancel", "host": ["{{base_url}}"], "path": ["api", "policies", "{{policy_id}}", "cancel"] }
+          }
+        },
+        {
+          "name": "Expiring policies",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/policies/expiring?days=30",
+              "host": ["{{base_url}}"],
+              "path": ["api", "policies", "expiring"],
+              "query": [{ "key": "days", "value": "30" }]
+            }
+          }
+        },
+        {
+          "name": "Download policy PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/policies/{{policy_id}}/document", "host": ["{{base_url}}"], "path": ["api", "policies", "{{policy_id}}", "document"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Claims",
+      "item": [
+        {
+          "name": "List claims",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/claims?status=&open=true&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "claims"],
+              "query": [
+                { "key": "status", "value": "" },
+                { "key": "open", "value": "true" },
+                { "key": "page", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit claim (customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"policy_id\": 1,\n  \"claim_amount\": 15000,\n  \"reason\": \"Hospital admission for two nights after a fall at home.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/claims", "host": ["{{base_url}}"], "path": ["api", "claims"] }
+          }
+        },
+        {
+          "name": "Get claim with documents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/claims/{{claim_id}}", "host": ["{{base_url}}"], "path": ["api", "claims", "{{claim_id}}"] }
+          }
+        },
+        {
+          "name": "Review claim — under review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"under_review\",\n  \"review_notes\": \"Verifying the uploaded bills.\"\n}" },
+            "url": { "raw": "{{base_url}}/api/claims/{{claim_id}}/review", "host": ["{{base_url}}"], "path": ["api", "claims", "{{claim_id}}", "review"] }
+          }
+        },
+        {
+          "name": "Review claim — approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"approved\",\n  \"approved_amount\": 12000,\n  \"review_notes\": \"Approved after document verification.\"\n}" },
+            "url": { "raw": "{{base_url}}/api/claims/{{claim_id}}/review", "host": ["{{base_url}}"], "path": ["api", "claims", "{{claim_id}}", "review"] }
+          }
+        },
+        {
+          "name": "Review claim — reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"rejected\",\n  \"review_notes\": \"The event falls outside the policy cover.\"\n}" },
+            "url": { "raw": "{{base_url}}/api/claims/{{claim_id}}/review", "host": ["{{base_url}}"], "path": ["api", "claims", "{{claim_id}}", "review"] }
+          }
+        },
+        {
+          "name": "Assign claim (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"assigned_to_id\": 2\n}" },
+            "url": { "raw": "{{base_url}}/api/claims/{{claim_id}}/assign", "host": ["{{base_url}}"], "path": ["api", "claims", "{{claim_id}}", "assign"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Premium payments",
+      "item": [
+        {
+          "name": "List payments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/payments?status=&overdue=&policy_id=&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments"],
+              "query": [
+                { "key": "status", "value": "" },
+                { "key": "overdue", "value": "" },
+                { "key": "policy_id", "value": "" },
+                { "key": "page", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add instalment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"policy_id\": 1,\n  \"amount\": 2000,\n  \"due_date\": \"2026-12-01\",\n  \"payment_status\": \"pending\"\n}" },
+            "url": { "raw": "{{base_url}}/api/payments", "host": ["{{base_url}}"], "path": ["api", "payments"] }
+          }
+        },
+        {
+          "name": "Pay instalment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customer_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"payment_method\": \"upi\",\n  \"reference_number\": \"TXN99887766\"\n}" },
+            "url": { "raw": "{{base_url}}/api/payments/{{payment_id}}/pay", "host": ["{{base_url}}"], "path": ["api", "payments", "{{payment_id}}", "pay"] }
+          }
+        },
+        {
+          "name": "Due and overdue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/payments/due?days=15",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "due"],
+              "query": [{ "key": "days", "value": "15" }]
+            }
+          }
+        },
+        {
+          "name": "Delete scheduled instalment",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/payments/{{payment_id}}", "host": ["{{base_url}}"], "path": ["api", "payments", "{{payment_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "List documents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/documents?doc_type=&verified=&customer_id=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents"],
+              "query": [
+                { "key": "doc_type", "value": "" },
+                { "key": "verified", "value": "" },
+                { "key": "customer_id", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload document (multipart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [], "description": "Pick a PDF or image (max 10 MB)" },
+                { "key": "customer_id", "value": "{{customer_id}}", "type": "text" },
+                { "key": "doc_type", "value": "identity", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{base_url}}/api/documents", "host": ["{{base_url}}"], "path": ["api", "documents"] }
+          }
+        },
+        {
+          "name": "Download document",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/api/documents/{{document_id}}/download", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", "download"] }
+          }
+        },
+        {
+          "name": "Verify document (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{agent_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"is_verified\": true\n}" },
+            "url": { "raw": "{{base_url}}/api/documents/{{document_id}}/verify", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}", "verify"] }
+          }
+        },
+        {
+          "name": "Delete document",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/api/documents/{{document_id}}", "host": ["{{base_url}}"], "path": ["api", "documents", "{{document_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Dashboard (everything)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/reports/dashboard?months=6",
+              "host": ["{{base_url}}"],
+              "path": ["api", "reports", "dashboard"],
+              "query": [{ "key": "months", "value": "6" }]
+            }
+          }
+        },
+        {
+          "name": "Summary tiles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/reports/summary", "host": ["{{base_url}}"], "path": ["api", "reports", "summary"] }
+          }
+        },
+        {
+          "name": "Monthly business report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/reports/monthly?months=6",
+              "host": ["{{base_url}}"],
+              "path": ["api", "reports", "monthly"],
+              "query": [{ "key": "months", "value": "6" }]
+            }
+          }
+        },
+        {
+          "name": "Export business report PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/reports/export/pdf?months=6",
+              "host": ["{{base_url}}"],
+              "path": ["api", "reports", "export", "pdf"],
+              "query": [{ "key": "months", "value": "6" }]
+            }
+          }
+        },
+        {
+          "name": "My summary (customer)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+            "url": { "raw": "{{base_url}}/api/reports/my-summary", "host": ["{{base_url}}"], "path": ["api", "reports", "my-summary"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (admin)",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/users?role=&status=&search=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"],
+              "query": [
+                { "key": "role", "value": "" },
+                { "key": "status", "value": "" },
+                { "key": "search", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Agent dropdown list",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{agent_token}}" }],
+            "url": { "raw": "{{base_url}}/api/users/agents", "host": ["{{base_url}}"], "path": ["api", "users", "agents"] }
+          }
+        },
+        {
+          "name": "Create employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Agent\",\n  \"email\": \"new.agent@insurance.com\",\n  \"password\": \"Agent@1234\",\n  \"role\": \"agent\"\n}" },
+            "url": { "raw": "{{base_url}}/api/users", "host": ["{{base_url}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "Update user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"is_active\": true\n}" },
+            "url": { "raw": "{{base_url}}/api/users/{{user_id}}", "host": ["{{base_url}}"], "path": ["api", "users", "{{user_id}}"] }
+          }
+        },
+        {
+          "name": "Deactivate user",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }],
+            "url": { "raw": "{{base_url}}/api/users/{{user_id}}", "host": ["{{base_url}}"], "path": ["api", "users", "{{user_id}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
